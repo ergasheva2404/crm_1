@@ -1,0 +1,31 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { EmailModule } from './common/emails/email.module';
+import { CentersModule } from './modules/centers/centers.module';
+import { CreatorsModule } from './modules/creators/creators.module';
+import { PrismaModule } from './core/database/prisma.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { RedisModule } from './common/redis/redis.module';
+import { SeederModule } from './core/seed/seeder.module';
+import { BranchesModule } from './modules/branches/branches.module';
+import { CoursesModule } from './modules/courses/courses.module';
+
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    AuthModule,
+    EmailModule,
+    CentersModule,
+    CreatorsModule,
+    PrismaModule,
+    RedisModule,
+    SeederModule,
+    BranchesModule,
+    CoursesModule
+    
+  ],
+
+  })
+  
+export class AppModule {}
