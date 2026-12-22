@@ -9,6 +9,7 @@ import { RedisModule } from './common/redis/redis.module';
 import { SeederModule } from './core/seed/seeder.module';
 import { BranchesModule } from './modules/branches/branches.module';
 import { CoursesModule } from './modules/courses/courses.module';
+import { RoomsModule } from './modules/rooms/rooms.module';
 
 
 @Module({
@@ -22,7 +23,8 @@ import { CoursesModule } from './modules/courses/courses.module';
     RedisModule,
     SeederModule,
     BranchesModule,
-    CoursesModule
+    CoursesModule,
+    RoomsModule
     
   ],
 
