@@ -7,7 +7,7 @@ import { Roles, Status } from '../../generated/prisma/enums';
 export class CoursesService {
     constructor(private prisma: PrismaService) { }
 
-    private async chechBranch(user: { branch_id: number; center_id: number; role: Roles }, branch_id: number) {
+    private async checkBranch(user: { branch_id: number; center_id: number; role: Roles }, branch_id: number) {
         let existBranch = await this.prisma.branches.findFirst({
             where: {
                 id: branch_id
@@ -74,7 +74,7 @@ export class CoursesService {
 
     async getCourseByBranchId(branch_id: number, user: { branch_id: number; center_id: number; role: Roles }) {
 
-        await this.chechBranch(user, branch_id)
+        await this.checkBranch(user, branch_id)
         let courses = await this.prisma.courses.findMany({
             where: {
                 branch_id: branch_id,
@@ -90,7 +90,7 @@ export class CoursesService {
 
     async CreateCourse(payload: CreateCourseDto, user: { branch_id: number, center_id: number, role: Roles }) {
 
-        await this.chechBranch(user, payload.branch_id)
+        await this.checkBranch(user, payload.branch_id)
 
         let existCourse = await this.prisma.courses.findFirst({
             where: {
@@ -131,7 +131,7 @@ export class CoursesService {
         if (!course) {
             throw new NotFoundException("Course not found with this id!");
         }
-        await this.chechBranch(user, course.branch_id);
+        await this.checkBranch(user, course.branch_id);
 
         if (payload.name && payload.name !== course.name) {
             const existCourse = await this.prisma.courses.findFirst({
@@ -170,7 +170,7 @@ export class CoursesService {
             throw new NotFoundException("Course not found with this id!");
         }
 
-        await this.chechBranch(user, course.branch_id);
+        await this.checkBranch(user, course.branch_id);
         await this.prisma.courses.update({
             where: { id },
             data: { status: Status.inactive }

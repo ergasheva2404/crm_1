@@ -24,7 +24,7 @@ export class CoursesController {
     constructor(private readonly courseService: CoursesService) { }
 
     @ApiOperation({
-        summary: `${Roles.admin}, ${Roles.creator} — barcha faol kurslarni olih`
+        summary: `${Roles.admin}, ${Roles.creator}`
     })
     @UseGuards(AuthGuard, RoleGuard)
     @RolesGuard(Roles.admin, Roles.creator)

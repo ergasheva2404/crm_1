@@ -8,7 +8,7 @@ import { UpdateRoomDto } from './rooms.controller';
 export class RoomsService {
     constructor(private prisma: PrismaService) { }
 
-    private async chechBranch(user: { branch_id: number; center_id: number; role: Roles }, branch_id: number) {
+    private async checkBranch(user: { branch_id: number; center_id: number; role: Roles }, branch_id: number) {
         let existBranch = await this.prisma.branches.findFirst({
             where: {
                 id: branch_id
@@ -76,7 +76,7 @@ export class RoomsService {
     }
 
     async getRoomsByBranchId(branch_id: number, user) {
-        await this.chechBranch(user, branch_id)
+        await this.checkBranch(user, branch_id)
         let rooms = await this.prisma.room.findMany({
             where: {
                 branch_id: branch_id,
@@ -104,7 +104,7 @@ export class RoomsService {
             throw new NotFoundException("Branch not found with this branchId")
         }
 
-        await this.chechBranch(user, payload.branch_id)
+        await this.checkBranch(user, payload.branch_id)
 
         let existRoom = await this.prisma.room.findFirst({
             where: {
@@ -143,7 +143,7 @@ export class RoomsService {
             throw new NotFoundException("Room not found with this id!");
         }
 
-        await this.chechBranch(user, room.branch_id);
+        await this.checkBranch(user, room.branch_id);
 
         if (payload.name && payload.name !== room.name) {
             const existRoom = await this.prisma.room.findFirst({
@@ -181,7 +181,7 @@ export class RoomsService {
             throw new NotFoundException("Room not found with this id!");
         }
 
-        await this.chechBranch(user, room.branch_id);
+        await this.checkBranch(user, room.branch_id);
 
         /* const activeGroupsCount = await this.prisma.groups.count({
             where: {
