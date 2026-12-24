@@ -2,7 +2,6 @@ import { BadGatewayException, BadRequestException, ConflictException, Injectable
 import { PrismaService } from '../../core/database/prisma.service';
 import { createGroupDto } from './dto/create-group-dto';
 import { Roles, Status } from '../../generated/prisma/enums';
-import { log } from 'handlebars';
 
 @Injectable()
 export class GroupsService {
@@ -11,6 +10,26 @@ export class GroupsService {
     private getMinutes(time: string) {
         const [hours, minutes] = time.split(':');
         return +hours * 60 + +minutes;
+    }
+
+    async getAllGroups(user: { branch_id: number; center_id: number; role: Roles }) {
+        const groups = await this.prisma.group.findMany({
+            where: {
+                status: Status.active,
+                branch_id: user.role === Roles.admin ? user.branch_id : undefined,
+                branch: user.role === Roles.creator ? { center_id: user.center_id } : undefined,
+            },
+            include: {
+                course: { select: { id: true, name: true, duration_hours: true } },
+                room: { select: { id: true, name: true } }
+            },
+            orderBy: { created_at: 'desc' },
+        });
+
+        return {
+            success: true,
+            data: groups
+        }
     }
 
     async createGroup(payload: createGroupDto, user) {
@@ -165,5 +184,5 @@ export class GroupsService {
             message: "Group successfully created!"
         }
     }
-    
+
 }
