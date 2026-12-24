@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { PrismaService } from '../../core/database/prisma.service';
 import { createTeacherDto } from './dto/create-teacher-dto';
 import argon from "argon2"
-import { Roles } from '../../generated/prisma/enums';
+import { Roles, Status } from '../../generated/prisma/enums';
 import { retry } from 'rxjs';
 
 @Injectable()
@@ -42,27 +42,65 @@ export class TeachersService {
         }
     }
 
-    async getAllTeachers() {
-        let teachers = await this.prisma.user.findMany({
-           select: {
+   async getAllTeachers(user: { branch_id: number; center_id: number; role: Roles }) {
+        const teachers = await this.prisma.user.findMany({
+            where: {
+                role: Roles.teacher,
+                status: Status.active,
+                branch_id: user.role === Roles.admin ? user.branch_id : undefined,
+                branch: user.role === Roles.creator ? { center_id: user.center_id } : undefined
+            },
+            select: {
                 id: true,
                 fullname: true,
+                photo: true,
                 phone: true,
-                email: true,
-                status: true,
+                birth_date: true,
                 created_at: true
             },
             orderBy: {
-                created_at: "desc"
+                created_at: 'desc'
             }
         })
 
-        return{
+        return {
             success: true,
-            data:teachers
+            data: teachers
+        }
+    }
+
+    async getTeacherById(id: number, user: { branch_id: number; center_id: number; role: Roles }) {
+        const teacher = await this.prisma.user.findFirst({
+            where: {
+                id,
+                role: Roles.teacher,
+                status: Status.active
+            },
+            select: {
+                id: true,
+                fullname: true,
+                photo: true,
+                phone: true,
+                email: true,
+                gender: true,
+                birth_date: true,
+                branch_id: true,
+                created_at: true
+            }
+        })
+
+        if (!teacher) {
+            throw new NotFoundException('Teacher not found!')
         }
 
+        await this.checkBranch(user, teacher.branch_id!)
+
+        return {
+            success: true,
+            data: teacher
+        }
     }
+
     async createTeacher(payload: createTeacherDto, user: { branch_id: number, center_id: number; role: Roles }, filename?: string) {
         let branchId: number;
 
@@ -124,6 +162,100 @@ export class TeachersService {
         return {
             success: true,
             message: "Teacher successfully created!"
+        }
+    }
+
+    async updateTeacher(
+        id: number,
+        payload: Partial<createTeacherDto>,
+        user: { branch_id: number; center_id: number; role: Roles },
+        filename?: string
+    ) {
+        const teacher = await this.prisma.user.findFirst({
+            where: {
+                id,
+                role: Roles.teacher,
+            }
+        })
+
+        if (!teacher) {
+            throw new NotFoundException('Teacher not found!')
+        }
+
+        await this.checkBranch(user, teacher.branch_id!)
+
+        if (payload.email && payload.email !== teacher.email) {
+            const existEmail = await this.prisma.user.findFirst({
+                where: { email: payload.email }
+            })
+            if (existEmail) {
+                throw new ConflictException('User with this email already exists!')
+            }
+        }
+
+        if (payload.phone && payload.phone !== teacher.phone) {
+            const existPhone = await this.prisma.user.findFirst({
+                where: { phone: payload.phone }
+            })
+            if (existPhone) {
+                throw new ConflictException('User with this phone number already exists!')
+            }
+        }
+
+        const updated = await this.prisma.user.update({
+            where: { id },
+            data: {
+                fullname: payload.fullname,
+                phone: payload.phone,
+                email: payload.email,
+                gender: payload.gender,
+                branch_id: user.branch_id,
+                birth_date: payload.birth_date ? new Date(payload.birth_date) : undefined,
+                password: payload.password ? await argon.hash(payload.password) : undefined,
+                photo: filename
+            },
+            select: {
+                id: true,
+                fullname: true,
+                branch_id: true,
+                photo: true,
+                phone: true,
+                email: true,
+                birth_date: true
+            }
+        })
+
+        return {
+            success: true,
+            message: 'Teacher successfully updated!',
+            data: updated
+        }
+    }
+    async deleteTeacher(id: number, user: { branch_id: number; center_id: number; role: Roles }) {
+        const teacher = await this.prisma.user.findFirst({
+            where: {
+                id,
+                role: Roles.teacher,
+                status: Status.active
+            }
+        })
+
+        if (!teacher) {
+            throw new NotFoundException('Teacher not found!')
+        }
+
+        await this.checkBranch(user, teacher.branch_id!)
+
+        await this.prisma.user.update({
+            where: { id },
+            data: {
+                status: Status.inactive
+            }
+        })
+
+        return {
+            success: true,
+            message: 'Teacher successfully deleted!'
         }
     }
 }

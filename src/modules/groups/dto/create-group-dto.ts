@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger"
 import { WeekDays } from "../../../generated/prisma/enums"
-import { IsArray, IsDateString, IsEnum, IsNumber, IsString } from "class-validator"
+import { IsArray, IsDateString, IsEnum, IsNumber, IsOptional, IsString } from "class-validator"
 
 
 export class createGroupDto{
@@ -33,5 +33,25 @@ week_days: WeekDays[];
  @ApiProperty()
  @IsDateString()
  start_date: string
+
+ @ApiProperty({
+    example: [1, 2, 3],
+    type: [Number],
+    required :false,
+ })
+ @IsOptional()
+ @IsArray()
+ @IsNumber({}, {each: true})
+ teachersIds?: number[]
+
+ @ApiProperty({
+    example: [1, 2, 3],
+    type: [Number],
+    required :false,
+ })
+ @IsOptional()
+ @IsArray()
+ @IsNumber({}, {each: true})
+ StudentsIds?: number[]
 
 }

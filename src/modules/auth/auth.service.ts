@@ -62,9 +62,8 @@ export class AuthService {
 
     async sendOTP(payload: sendOTPDto) {
         let generateDto = Math.floor(100000 + Math.random() * 900000)
-        this.emailService.sendEmail(payload.email, generateDto)
-
-        this.redisService.set(payload.email, generateDto)
+       await  this.emailService.sendEmail(payload.email, generateDto)
+       await  this.redisService.set(payload.email, generateDto)
 
         return {
             success: true,
