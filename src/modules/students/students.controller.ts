@@ -35,7 +35,7 @@ export class StudentsController {
     getStudentsByGroup(
         @Param("groupId", ParseIntPipe) id: number,
         @Req() req: Request) {
-        return this.studentService.getStudentsById(id, req["user"])
+        return this.studentService.getStudentsByGroupId(id, req["user"])
     }
 
 

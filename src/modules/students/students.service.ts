@@ -8,7 +8,7 @@ import { Roles, Status } from '../../generated/prisma/enums';
 export class StudentsService {
     constructor(private prisma: PrismaService) { }
 
-   async getStudentsById(groupId: number, user: { branch_id: number }) {
+   async getStudentsByGroupId(groupId: number, user: { branch_id: number }) {
         const students = await this.prisma.groupStudent.findMany({
             where: {
                 group_id: groupId,
