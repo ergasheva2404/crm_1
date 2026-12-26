@@ -13,6 +13,7 @@ import { RoomsModule } from './modules/rooms/rooms.module';
 import { TeachersModule } from './modules/teachers/teachers.module';
 import { AdminsModule } from './modules/admins/admins.module';
 import { GroupsModule } from './modules/groups/groups.module';
+import { StudentsModule } from './modules/students/students.module';
 
 
 @Module({
@@ -30,7 +31,8 @@ import { GroupsModule } from './modules/groups/groups.module';
     RoomsModule,
     TeachersModule,
     AdminsModule,
-    GroupsModule
+    GroupsModule,
+    StudentsModule
     
   ],
 

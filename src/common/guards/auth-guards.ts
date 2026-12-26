@@ -19,7 +19,7 @@ export class AuthGuard implements CanActivate {
             req.user = user
             return true
         } catch (error: any) {
-            if(error.name = "TokenExpiredError"){
+            if(error.name == "TokenExpiredError"){
                 throw new UnauthorizedException("Token expired!")
             }
             throw new UnauthorizedException()

@@ -13,6 +13,8 @@ async function bootstrap() {
   transform: true
   }))
 
+  app.setGlobalPrefix("/api/v1")
+
   const documentFactory = () => SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('swagger', app, documentFactory,{
      swaggerOptions:{

@@ -25,6 +25,19 @@ export class TeachersController {
     GetAllTeachers(@Req() req: any) {
         return this.teacherService.getAllTeachers(req.user)
     }
+    
+    @ApiOperation({
+        summary: `${Roles.teacher}`
+    })
+    @UseGuards(AuthGuard, RoleGuard)
+    @RolesGuard(Roles.teacher)
+    @Get('groups/my')
+    getMyGroups(
+        @Req() req: Request
+    ){
+       return this.teacherService.getMyGroups(req["user"])
+    }
+
 
     @ApiOperation({
         summary: `${Roles.admin}, ${Roles.creator}`

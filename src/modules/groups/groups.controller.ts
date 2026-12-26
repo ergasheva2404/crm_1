@@ -21,6 +21,7 @@ export class GroupsController {
     getAllGroups(@Req() req: any) {
         return this.groupsService.getAllGroups(req.user);
     }
+    
     @UseGuards(AuthGuard, RoleGuard)
     @RolesGuard(Roles.admin)
     @ApiOperation({

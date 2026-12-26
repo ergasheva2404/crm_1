@@ -42,7 +42,7 @@ export class TeachersService {
         }
     }
 
-   async getAllTeachers(user: { branch_id: number; center_id: number; role: Roles }) {
+    async getAllTeachers(user: { branch_id: number; center_id: number; role: Roles }) {
         const teachers = await this.prisma.user.findMany({
             where: {
                 role: Roles.teacher,
@@ -256,6 +256,92 @@ export class TeachersService {
         return {
             success: true,
             message: 'Teacher successfully deleted!'
+        }
+    }
+
+    async getMyGroups(user: { branch_id: number, id: number }) {
+        let groups = await this.prisma.groupTeacher.findMany({
+            where: {
+                teacher_id: user.id,
+                status: "active",
+                branch_id: user.branch_id
+            },
+            select: {
+                group: {
+                    select: {
+                        id: true,
+                        name: true,
+                        start_date: true,
+                        start_time: true,
+                        week_days: true,
+                        course: {
+                            select: {
+                                name: true,
+                                duration_hours: true
+                            }
+                        },
+                        room: {
+                            select: {
+                                name: true,
+                                capacity: true
+                            }
+                        },
+                        groupTeachers: {
+                            select: {
+                                user: {
+                                    select: {
+                                        fullname: true
+                                    }
+                                }
+                            }
+                        },
+                        branch: {
+                            select: {
+                                name: true
+                            }
+                        },
+                        _count: {
+                            select: {
+                                groupStudents: true,
+                            }
+                        }
+
+                    }
+                }
+            }
+        })
+
+        let formatGroup = groups.map(group => {
+
+            const [hours, minutes] = group.group.start_time.split(":").map(Number)
+
+            const startDate = new Date()
+            startDate.setHours(hours, minutes, 0, 0)
+
+            startDate.setMinutes(startDate.getMinutes() + group.group.course.duration_hours)
+
+            const end_time = startDate.toTimeString().slice(0, 5)
+
+            return {
+                id: group.group.id,
+                group_name: group.group.name,
+                start_time: group.group.start_time,
+                end_time: end_time,
+                branch_name: group.group.branch.name,
+                course_name: group.group.course.name,
+                start_date: group.group.start_date,
+                week_days: group.group.week_days,
+                teachers: group.group.groupTeachers.map(gt => gt.user.fullname),
+                room_name: group.group.room.name,
+                free_seats: group.group.room.capacity - group.group._count.groupStudents
+
+            }
+
+        })
+
+        return {
+            success: true,
+            data: formatGroup
         }
     }
 }

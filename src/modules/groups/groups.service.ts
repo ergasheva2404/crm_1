@@ -7,28 +7,104 @@ import { Roles, Status } from '../../generated/prisma/enums';
 export class GroupsService {
     constructor(private prisma: PrismaService) { }
 
-    private getMinutes(time: string) {
-        const [hours, minutes] = time.split(':');
-        return +hours * 60 + +minutes;
-    }
-
     async getAllGroups(user: { branch_id: number; center_id: number; role: Roles }) {
         const groups = await this.prisma.group.findMany({
             where: {
                 status: Status.active,
                 branch_id: user.role === Roles.admin ? user.branch_id : undefined,
                 branch: user.role === Roles.creator ? { center_id: user.center_id } : undefined,
-            },
-            include: {
-                course: { select: { id: true, name: true, duration_hours: true } },
-                room: { select: { id: true, name: true } }
-            },
-            orderBy: { created_at: 'desc' },
-        });
+            }, select: {
+                id: true,
+                name: true,
+                start_date: true,
+                start_time: true,
+                week_days: true,
+                course: {
+                    select: {
+                        name: true,
+                        duration_hours: true
+                    }
+                },
+                room: {
+                    select: {
+                        name: true,
+                        capacity: true
+                    }
+                },
+                groupTeachers: {
+                    select: {
+                        user: {
+                            select: {
+                                fullname: true
+                            }
+                        }
+                    }
+                },
+                branch: {
+                    select: {
+                        name: true
+                    }
+                },
+                groupStudents: {
+                    select: {
+                        user: {
+                            select: {
+                                id: true,
+                                fullname: true,
+                                status: true,
+                                role: true,
+                            },
+                        },
+                    },
+                },
+                _count: {
+                    select: {
+                        groupStudents: true,
+
+                    }
+                }
+
+            }
+
+        })
+
+        let formatGroup = groups.map(group => {
+
+            const [hours, minutes] = group.start_time.split(":").map(Number)
+
+            const startDate = new Date()
+            startDate.setHours(hours, minutes, 0, 0)
+
+            startDate.setMinutes(startDate.getMinutes() + group.course.duration_hours)
+
+            const end_time = startDate.toTimeString().slice(0, 5)
+
+            const students = group.groupStudents
+                .map(gs => gs.user)
+                .filter(student => student && student.status === Status.active && student.role === Roles.student)
+                .map(({ id, fullname }) => ({ id, fullname }))
+
+            return {
+                id: group.id,
+                group_name: group.name,
+                start_time: group.start_time,
+                end_time: end_time,
+                branch_name: group.branch.name,
+                course_name: group.course.name,
+                start_date: group.start_date,
+                week_days: group.week_days,
+                teachers: group.groupTeachers.map(gt => gt.user.fullname),
+                students,
+                room_name: group.room.name,
+                free_seats: group.room.capacity - group._count.groupStudents
+
+            }
+
+        })
 
         return {
             success: true,
-            data: groups
+            data: formatGroup
         }
     }
 
@@ -184,5 +260,7 @@ export class GroupsService {
             message: "Group successfully created!"
         }
     }
+
+
 
 }

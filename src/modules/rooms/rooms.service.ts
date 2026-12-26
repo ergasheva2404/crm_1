@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../core/database/prisma.service';
 import { Roles } from '../../generated/prisma/enums';
 import { createRoomDto } from './dto/create-room-dto';
@@ -95,6 +95,7 @@ export class RoomsService {
     }
 
     async createRoom(payload: createRoomDto, user) {
+
         let existBranch = await this.prisma.branches.findFirst({
             where: {
                 id: payload.branch_id
@@ -115,6 +116,11 @@ export class RoomsService {
 
         if (existRoom) {
             throw new ConflictException("Room already exist on this branch with this name!")
+        }
+        
+        if (payload.capacity <= 0) {
+            
+            throw new BadRequestException("Room capacity must be greater than 0");
         }
 
         await this.prisma.room.create({
